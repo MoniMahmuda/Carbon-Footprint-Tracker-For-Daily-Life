@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ইকোট্র্যাক - কার্বন ফুটপ্রিন্ট ট্র্যাকার</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans Bengali', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fbfcfe, #f6f6f7);
+            padding: 20px;
+        }
+        
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #f4f7f6;
+            border-radius: 32px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .status-bar {
+            height: 24px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .dashboard-header {
+            margin-bottom: 20px;
+        }
+        
+        .dashboard-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4CAF50;
+            margin-bottom: 8px;
+        }
+        
+        .dashboard-subtitle {
+            font-size: 14px;
+            color: #757575;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .stat-title {
+            font-size: 12px;
+            color: #757575;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+        
+        .chart-container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            height: 200px;
+        }
+        
+        .form-section {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #4CAF50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #212121;
+        }
+        
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fff;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn:active {
+            background: #388E3C;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+        
+        .btn-secondary:active {
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 12px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .tip-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .tip-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4CAF50;
+        }
+        
+        .tip-content {
+            font-size: 12px;
+            color: #757575;
+        }
+        
+        .profile-info {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .profile-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 12px;
+            color: #4CAF50;
+            font-size: 18px;
+        }
+        
+        .profile-details span {
+            display: block;
+            font-size: 12px;
+            color: #757575;
+        }
+        
+        .profile-details p {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .bottom-nav {
+            height: 60px;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #e0e0e0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #757575;
+            font-size: 10px;
+            gap: 4px;
+            flex: 1;
+            height: 100%;
+        }
+        
+        .nav-item.active {
+            color: #4CAF50;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        .toast {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .modal.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: #fff;
+            width: 85%;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212121;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #757575;
+            cursor: pointer;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .mt-16 {
+            margin-top: 16px;
+        }
+        
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 24px;
+            background: #1a1a1a;
+            border-radius: 0 0 12px 12px;
+            z-index: 10;
+        }
+        
+        .power-button {
+            position: absolute;
+            right: -4px;
+            top: 40%;
+            height: 60px;
+            width: 4px;
+            background: #c0c0c0;
+            border-radius: 2px 0 0 2px;
+        }
+        
+        .volume-buttons {
+            position: absolute;
+            left: -4px;
+            top: 30%;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .volume-button {
+            height: 24px;
+            width: 4px;
+            background: #c0c0c0;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .five-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .five-stats-grid .stat-card:nth-child(5) {
+            grid-column: span 2;
+            width: 50%;
+            justify-self: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .edit-btn {
+            color: #2196F3;
+        }
+        
+        .delete-btn {
+            color: #F44336;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+        .logout-btn {
+            background: linear-gradient(to right, #f44336, #d32f2f);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .logout-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="notch"></div>
+        <div class="power-button"></div>
+        <div class="volume-buttons">
+            <div class="volume-button"></div>
+            <div class="volume-button"></div>
+        </div>
+        
+        <div class="phone-screen">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-bar-left">
+                    <span id="current-time">১২:০০</span>
+                </div>
+                <div class="status-bar-right">
+                    <span>📶</span>
+                    <div class="battery">
+                        <div class="battery-level"></div>
+                        <span>84%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- App Content -->
+            <div class="app-content">
+                <!-- Dashboard Screen -->
+                <section id="screen-dashboard">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">ইকোট্র্যাক</h1>
+                        <p class="dashboard-subtitle">আপনার কার্বন ফুটপ্রিন্ট ট্র্যাক করুন</p>
+                    </div>
+                    
+                    <div class="five-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-title">আজকের ফুটপ্রিন্ট</div>
+                            <div class="stat-value" id="today-footprint">0 kg</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">হ্রাস লক্ষ্য</div>
+                            <div class="stat-value" id="reduction-goal">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">মোট এন্ট্রি</div>
+                            <div class="stat-value" id="total-entries">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">সর্বোচ্চ ফুটপ্রিন্ট</div>
+                            <div class="stat-value" id="max-footprint">0 kg</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">প্রোগ্রেস</div>
+                            <div class="stat-value" id="progress-indicator">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="dashboard-chart"></canvas>
+                    </div>
+                    
+                    <h2 class="section-title"><i class="fas fa-lightbulb"></i> পরিবেশ বান্ধব টিপস</h2>
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-title">পরিবহন</div>
+                            <div class="tip-content">হাঁটা বা সাইকেল ব্যবহার করুন যেখানে সম্ভব</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">শক্তি</div>
+                            <div class="tip-content">অপ্রয়োজনীয় লাইট এবং ইলেকট্রনিক্স বন্ধ করুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">খাদ্য</div>
+                            <div class="tip-content">স্থানীয় এবং মৌসুমী খাবার কিনুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">বর্জ্য</div>
+                            <div class="tip-content">পুনর্ব্যবহারযোগ্য পণ্য ব্যবহার করুন এবং কম প্লাস্টিক ব্যবহার করুন</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Calculator Screen (initially hidden) -->
+                <section id="screen-calculator" class="hidden">
+                    <h2 class="section-title"><i class="fas fa-calculator"></i> কার্বন ক্যালকুলেটর</h2>
+                    
+                    <div class="form-section">
+                        <form id="carbon-form">
+                            <div class="form-group">
+                                <label class="form-label" for="transport-type">পরিবহনের ধরন</label>
+                                <select class="form-select" id="transport-type" required>
+                                    <option value="">নির্বাচন করুন</option>
+                                    <option value="car">পেট্রোল গাড়ি</option>
+                                    <option value="diesel-car">ডিজেল গাড়ি</option>
+                                    <option value="bus">বাস</option>
+                                    <option value="train">ট্রেন</option>
+                                    <option value="bicycle">সাইকেল</option>
+                                    <option value="walking">হাঁটা</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="distance">দূরত্ব (কিমি)</label>
+                                    <input class="form-input" type="number" id="distance" min="0" step="0.1" placeholder="দূরত্ব" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="date">তারিখ</label>
+                                    <input class="form-input" type="date" id="date" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="energy">শক্তি ব্যবহার (kWh)</label>
+                                <input class="form-input" type="number" id="energy" min="0" step="0.1" placeholder="শক্তি ব্যবহার">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="diet">খাদ্যাভ্যাস</label>
+                                <select class="form-select" id="diet">
+                                    <option value="vegan">ভেগান</option>
+                                    <option value="vegetarian">নিরামিষ</option>
+                                    <option value="meat-light">মাংস - কম</option>
+                                    <option value="meat-medium">মাংস - মধ্যম</option>
+                                    <option value="meat-heavy">মাংস - বেশি</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="waste">বর্জ্য উৎপাদন (কেজি)</label>
+                                <input class="form-input" type="number" id="waste" min="0" step="0.1" placeholder="বর্জ্য পরিমাণ">
+                            </div>
+                            
+                            <button class="btn" type="submit"><i class="fas fa-calculator"></i> হিসাব করুন</button>
+                        </form>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">সাম্প্রতিক এন্ট্রি</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>তারিখ</th>
+                                        <th>পরিবহন (কেজি)</th>
+                                        <th>শক্তি (কেজি)</th>
+                                        <th>খাদ্য (কেজি)</th>
+                                        <th>বর্জ্য (কেজি)</th>
+                                        <th>মোট (কেজি)</th>
+                                        <th>ক্রিয়া</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calculator-table-body">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center;">কোন ডেটা পাওয়া যায়নি</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- History Screen (initially hidden) -->
+                <section id="screen-history" class="hidden">
+                    <h2 class="section-title"><i class="fas fa-history"></i> ইতিহাস</h2>
+                    
+                    <div class="chart-container">
+                        <canvas id="history-chart"></canvas>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>তারিখ</th>
+                                        <th>পরিবহন (কেজি)</th>
+                                        <th>শক্তি (কেজি)</th>
+                                        <th>খাদ্য (কেজি)</th>
+                                        <th>বর্জ্য (কেজি)</th>
+                                        <th>মোট (কেজি)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body">
+                                    <tr>
+                                        <td colspan="6" style="text-align: center;">কোন ডেটা পাওয়া যায়নি</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Tips Screen (initially hidden) -->
+                <section id="screen-tips" class="hidden">
+                    <h2 class="section-title"><i class="fas fa-lightbulb"></i> পরিবেশ বান্ধব টিপস</h2>
+                    
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-title">পরিবহন</div>
+                            <div class="tip-content">পাবলিক ট্রান্সপোর্ট ব্যবহার করুন বা কারপুলিং করুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">শক্তি</div>
+                            <div class="tip-content">এনার্জি-সেভিং appliances ব্যবহার করুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">খাদ্য</div>
+                            <div class="tip-content">স্থানীয় এবং মৌসুমী খাবার কিনুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">বর্জ্য</div>
+                            <div class="tip-content">পুনর্ব্যবহারযোগ্য পণ্য ব্যবহার করুন এবং কম প্লাস্টিক ব্যবহার করুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">পানি</div>
+                            <div class="tip-content">বৃষ্টির পানি সংরক্ষণ করুন এবং কম পানি ব্যবহার করুন</div>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-title">কাপড়</div>
+                            <div class="tip-content">প্রাকৃতিক ফাইবারের তৈরি কাপড় কিনুন</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Profile Screen (initially hidden) -->
+                <section id="screen-profile" class="hidden">
+                    <h2 class="section-title"><i class="fas fa-user"></i> প্রোফাইল</h2>
+                    
+                    <div class="profile-info">
+                        <div class="profile-item">
+                            <div class="profile-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-details">
+                                <span>নাম</span>
+                                <p id="user-name">আব্দুর রহমান</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-item">
+                            <div class="profile-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="profile-details">
+                                <span>ইমেইল</span>
+                                <p id="user-email">abdur@example.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-item">
+                            <div class="profile-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="profile-details">
+                                <span>অবস্থান</span>
+                                <p id="user-location">ঢাকা, বাংলাদেশ</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-secondary" id="edit-profile-btn">
+                        <i class="fas fa-edit"></i> প্রোফাইল সম্পাদনা
+                    </button>
+                </section>
+            </div>
+            
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active" data-target="screen-dashboard">
+                    <i class="fas fa-home nav-icon"></i>
+                    <span>হোম</span>
+                </div>
+                <div class="nav-item" data-target="screen-calculator">
+                    <i class="fas fa-calculator nav-icon"></i>
+                    <span>ক্যালকুলেটর</span>
+                </div>
+                <div class="nav-item" data-target="screen-history">
+                    <i class="fas fa-history nav-icon"></i>
+                    <span>ইতিহাস</span>
+                </div>
+                <div class="nav-item" data-target="screen-tips">
+                    <i class="fas fa-lightbulb nav-icon"></i>
+                    <span>টিপস</span>
+                </div>
+                <div class="nav-item" data-target="screen-profile">
+                    <i class="fas fa-user nav-icon"></i>
+                    <span>প্রোফাইল</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Toast Notification -->
+        <div id="toast" class="toast">ডেটা সংরক্ষিত হয়েছে!</div>
+        
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">প্রোফাইল সম্পাদনা</h3>
+                    <button class="close-btn">&times;</button>
+                </div>
+                
+                
+                <form id="edit-profile-form">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-user-name">নাম</label>
+                        <input class="form-input" type="text" id="edit-user-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-user-email">ইমেইল</label>
+                        <input class="form-input" type="email" id="edit-user-email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-user-location">অবস্থান</label>
+                        <input class="form-input" type="text" id="edit-user-location" required>
+                    </div>
+                    
+                    <button class="btn" type="submit">সংরক্ষণ করুন</button>
+
+                    <button id="logoutBtn" class="btn logout-btn" style="margin-top:15px; background:#d32f2f; color:#fff;">
+    লগ আউট
+</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Entry Modal -->
+        <div id="edit-entry-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">এন্ট্রি সম্পাদনা</h3>
+                    <button class="close-btn" data-dismiss="edit-entry">&times;</button>
+                </div>
+                
+                <form id="edit-entry-form">
+                    <input type="hidden" id="edit-entry-date">
+                    <div class="form-group">
+                        <label class="form-label" for="edit-transport-type">পরিবহনের ধরন</label>
+                        <select class="form-select" id="edit-transport-type" required>
+                            <option value="">নির্বাচন করুন</option>
+                            <option value="car">পেট্রোল গাড়ি</option>
+                            <option value="diesel-car">ডিজেল গাড়ি</option>
+                            <option value="bus">বাস</option>
+                            <option value="train">ট্রেন</option>
+                            <option value="bicycle">সাইকেল</option>
+                            <option value="walking">হাঁটা</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-distance">দূরত্ব (কিমি)</label>
+                            <input class="form-input" type="number" id="edit-distance" min="0" step="0.1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-energy">শক্তি ব্যবহার (kWh)</label>
+                        <input class="form-input" type="number" id="edit-energy" min="0" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-diet">খাদ্যাভ্যাস</label>
+                        <select class="form-select" id="edit-diet">
+                            <option value="vegan">ভেগান</option>
+                            <option value="vegetarian">নিরামিষ</option>
+                            <option value="meat-light">মাংস - কম</option>
+                            <option value="meat-medium">মাংস - মধ্যম</option>
+                            <option value="meat-heavy">মাংস - বেশি</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="edit-waste">বর্জ্য উৎপাদন (কেজি)</label>
+                        <input class="form-input" type="number" id="edit-waste" min="0" step="0.1">
+                    </div>
+                    
+                    <button class="btn" type="submit">সংরক্ষণ করুন</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const navItems = document.querySelectorAll('.nav-item');
+        const screens = document.querySelectorAll('.app-content > section');
+        const currentTimeEl = document.getElementById('current-time');
+        const toast = document.getElementById('toast');
+        const profileModal = document.getElementById('profile-modal');
+        const editEntryModal = document.getElementById('edit-entry-modal');
+        const editProfileBtn = document.getElementById('edit-profile-btn');
+        const closeModalBtns = document.querySelectorAll('.close-btn');
+        const editProfileForm = document.getElementById('edit-profile-form');
+        const carbonForm = document.getElementById('carbon-form');
+        const editEntryForm = document.getElementById('edit-entry-form');
+        
+        // Dashboard elements
+        const todayFootprintEl = document.getElementById('today-footprint');
+        const reductionGoalEl = document.getElementById('reduction-goal');
+        const totalEntriesEl = document.getElementById('total-entries');
+        const maxFootprintEl = document.getElementById('max-footprint');
+        const progressIndicatorEl = document.getElementById('progress-indicator');
+        
+        // Data storage
+        const CARBON_EMISSIONS = {
+            transport: {
+                car: 0.171,
+                'diesel-car': 0.191,
+                bus: 0.105,
+                train: 0.041,
+                bicycle: 0,
+                walking: 0
+            },
+            energy: 0.233,
+            diet: {
+                vegan: 1.5,
+                vegetarian: 3.8,
+                'meat-light': 4.5,
+                'meat-medium': 6.0,
+                'meat-heavy': 8.0
+            },
+            waste: 0.1
+        };
+        
+        let carbonHistory = JSON.parse(localStorage.getItem('carbonHistory')) || [];
+        let userProfile = JSON.parse(localStorage.getItem('userProfile')) || {
+            name: 'আব্দুর রহমান',
+            email: 'abdur@example.com',
+            location: 'ঢাকা, বাংলাদেশ'
+        };
+
+        // Chart instances
+        let dashboardChart = null;
+        let historyChart = null;
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current time
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            // Set up navigation
+            setupNavigation();
+            
+            // Load data
+            loadData();
+            
+            // Initialize charts
+            initCharts();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Set today's date as default in the form
+            document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+        });
+        
+        function updateTime() {
+            const now = new Date();
+            currentTimeEl.textContent = now.toLocaleTimeString('bn-BD', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function setupNavigation() {
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const target = this.dataset.target;
+                    
+                    // Update active state
+                    navItems.forEach(navItem => navItem.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show target screen
+                    screens.forEach(screen => screen.classList.add('hidden'));
+                    document.getElementById(target).classList.remove('hidden');
+                    
+                    // Refresh data if needed
+                    if (target === 'screen-dashboard') {
+                        updateDashboard();
+                    } else if (target === 'screen-history') {
+                        renderHistoryChartAndTable();
+                    }
+                });
+            });
+        }
+        
+        function loadData() {
+            // Update profile
+            document.getElementById('user-name').textContent = userProfile.name;
+            document.getElementById('user-email').textContent = userProfile.email;
+            document.getElementById('user-location').textContent = userProfile.location;
+            
+            // Update dashboard
+            updateDashboard();
+            
+            // Update calculator table
+            renderCalculatorTable();
+        }
+        
+        function updateDashboard() {
+            const today = new Date().toISOString().slice(0, 10);
+            const todayEntry = carbonHistory.find(entry => entry.date === today);
+            const todayFootprint = todayEntry ? todayEntry.total : 0;
+            
+            todayFootprintEl.textContent = `${todayFootprint} kg`;
+            
+            // Total Entries
+            totalEntriesEl.textContent = carbonHistory.length;
+            
+            // Max Daily Footprint
+            const maxFootprint = carbonHistory.length > 0 ? 
+                Math.max(...carbonHistory.map(entry => entry.total)) : 0;
+            maxFootprintEl.textContent = `${maxFootprint} kg`;
+            
+            // Reduction Goal (random for demo)
+            reductionGoalEl.textContent = `${Math.floor(Math.random() * 20) + 5}%`;
+            
+            // Progress Indicator
+            if (carbonHistory.length >= 2) {
+                const lastEntry = carbonHistory[carbonHistory.length - 1].total;
+                const previousEntry = carbonHistory[carbonHistory.length - 2].total;
+                const progress = ((previousEntry - lastEntry) / previousEntry) * 100;
+                progressIndicatorEl.textContent = `${progress >= 0 ? '↓' : '↑'} ${Math.abs(progress).toFixed(1)}%`;
+                progressIndicatorEl.style.color = progress >= 0 ? '#4CAF50' : '#F44336';
+            } else {
+                progressIndicatorEl.textContent = '0%';
+            }
+            
+            renderDashboardChart();
+        }
+        
+        function initCharts() {
+            // Dashboard chart
+            const dashboardCtx = document.getElementById('dashboard-chart').getContext('2d');
+            
+            // Get last 7 days data for dashboard chart
+            const last7Days = getLastNDays(7);
+            const last7DaysData = last7Days.map(date => {
+                const entry = carbonHistory.find(e => e.date === date);
+                return entry ? entry.total : 0;
+            });
+            
+            if (dashboardChart) {
+                dashboardChart.destroy();
+            }
+            
+            dashboardChart = new Chart(dashboardCtx, {
+                type: 'bar',
+                data: {
+                    labels: last7Days.map(date => formatDateForDisplay(date)),
+                    datasets: [{
+                        label: 'কার্বন ফুটপ্রিন্ট (kg)',
+                        data: last7DaysData,
+                        backgroundColor: 'rgba(76, 175, 80, 0.6)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'CO₂e (kg)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'তারিখ'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderDashboardChart() {
+            // Reinitialize chart with updated data
+            initCharts();
+        }
+        
+        function renderCalculatorTable() {
+            const tableBody = document.getElementById('calculator-table-body');
+            tableBody.innerHTML = '';
+            
+            if (carbonHistory.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center;">কোন ডেটা পাওয়া যায়নি</td></tr>';
+                return;
+            }
+            
+            // Show last 5 entries
+            const lastFiveEntries = carbonHistory.slice(-5).reverse();
+            
+            lastFiveEntries.forEach(entry => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.transport} kg</td>
+                    <td>${entry.energy} kg</td>
+                    <td>${entry.diet} kg</td>
+                    <td>${entry.waste} kg</td>
+                    <td>${entry.total} kg</td>
+                    <td class="action-buttons">
+                        <button class="action-btn edit-btn" data-date="${entry.date}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" data-date="${entry.date}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('#calculator-table-body .edit-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const dateToEdit = this.dataset.date;
+                    openEditModal(dateToEdit);
+                });
+            });
+            
+            document.querySelectorAll('#calculator-table-body .delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const dateToDelete = this.dataset.date;
+                    deleteEntry(dateToDelete);
+                });
+            });
+        }
+        
+        function renderHistoryChartAndTable() {
+            const tableBody = document.getElementById('history-table-body');
+            
+            if (carbonHistory.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">কোন ডেটা পাওয়া যায়নি</td></tr>';
+                
+                // Clear history chart if no data
+                const historyCtx = document.getElementById('history-chart').getContext('2d');
+                if (historyChart) {
+                    historyChart.destroy();
+                }
+                return;
+            }
+            
+            // Show all entries in reverse chronological order
+            tableBody.innerHTML = '';
+            carbonHistory.slice().reverse().forEach(entry => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.transport} kg</td>
+                    <td>${entry.energy} kg</td>
+                    <td>${entry.diet} kg</td>
+                    <td>${entry.waste} kg</td>
+                    <td>${entry.total} kg</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Render history chart
+            const historyCtx = document.getElementById('history-chart').getContext('2d');
+            
+            // Prepare data for history chart
+            const dates = carbonHistory.map(entry => entry.date);
+            const transportData = carbonHistory.map(entry => entry.transport);
+            const energyData = carbonHistory.map(entry => entry.energy);
+            const dietData = carbonHistory.map(entry => entry.diet);
+            const wasteData = carbonHistory.map(entry => entry.waste);
+            
+            if (historyChart) {
+                historyChart.destroy();
+            }
+            
+            historyChart = new Chart(historyCtx, {
+                type: 'bar',
+                data: {
+                    labels: dates.map(date => formatDateForDisplay(date)),
+                    datasets: [
+                        {
+                            label: 'পরিবহন (kg)',
+                            data: transportData,
+                            backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'শক্তি (kg)',
+                            data: energyData,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'খাদ্য (kg)',
+                            data: dietData,
+                            backgroundColor: 'rgba(255, 206, 86, 0.6)',
+                            borderColor: 'rgba(255, 206, 86, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'বর্জ্য (kg)',
+                            data: wasteData,
+                            backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'CO₂e (kg)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'তারিখ'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function setupEventListeners() {
+            // Profile edit button
+            editProfileBtn.addEventListener('click', function() {
+                // Pre-fill form with current values
+                document.getElementById('edit-user-name').value = userProfile.name;
+                document.getElementById('edit-user-email').value = userProfile.email;
+                document.getElementById('edit-user-location').value = userProfile.location;
+                
+                // Show modal
+                profileModal.classList.add('show');
+            });
+
+            
+            
+            // Close modal buttons
+            closeModalBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.dataset.dismiss === 'edit-entry') {
+                        editEntryModal.classList.remove('show');
+                    } else {
+                        profileModal.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Profile form submission
+            editProfileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Update profile data
+                userProfile.name = document.getElementById('edit-user-name').value;
+                userProfile.email = document.getElementById('edit-user-email').value;
+                userProfile.location = document.getElementById('edit-user-location').value;
+                
+                // Save to localStorage
+                localStorage.setItem('userProfile', JSON.stringify(userProfile));
+                
+                // Update UI
+                document.getElementById('user-name').textContent = userProfile.name;
+                document.getElementById('user-email').textContent = userProfile.email;
+                document.getElementById('user-location').textContent = userProfile.location;
+                
+                // Close modal and show toast
+                profileModal.classList.remove('show');
+                showToast('প্রোফাইল আপডেট করা হয়েছে!');
+            });
+            
+            // Carbon form submission
+            carbonForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const transportType = document.getElementById('transport-type').value;
+                const distance = parseFloat(document.getElementById('distance').value) || 0;
+                const energy = parseFloat(document.getElementById('energy').value) || 0;
+                const diet = document.getElementById('diet').value;
+                const waste = parseFloat(document.getElementById('waste').value) || 0;
+                const date = document.getElementById('date').value;
+                
+                // Calculate emissions
+                const transportEmission = CARBON_EMISSIONS.transport[transportType] * distance;
+                const energyEmission = CARBON_EMISSIONS.energy * energy;
+                const dietEmission = CARBON_EMISSIONS.diet[diet];
+                const wasteEmission = CARBON_EMISSIONS.waste * waste;
+                
+                const totalFootprint = transportEmission + energyEmission + dietEmission + wasteEmission;
+                
+                const newEntry = {
+                    date,
+                    transport: parseFloat(transportEmission.toFixed(2)),
+                    energy: parseFloat(energyEmission.toFixed(2)),
+                    diet: parseFloat(dietEmission.toFixed(2)),
+                    waste: parseFloat(wasteEmission.toFixed(2)),
+                    total: parseFloat(totalFootprint.toFixed(2)),
+                    transportType,
+                    distance
+                };
+                
+                // Check if entry for this date already exists
+                const existingIndex = carbonHistory.findIndex(entry => entry.date === date);
+                if (existingIndex > -1) {
+                    carbonHistory[existingIndex] = newEntry;
+                } else {
+                    carbonHistory.push(newEntry);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('carbonHistory', JSON.stringify(carbonHistory));
+                
+                // Update UI
+                updateDashboard();
+                renderCalculatorTable();
+                
+                // Show success message
+                showToast('কার্বন ফুটপ্রিন্ট সংরক্ষিত হয়েছে!');
+                
+                // Reset form
+                carbonForm.reset();
+                document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+            });
+            
+            // Edit entry form submission
+            editEntryForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const date = document.getElementById('edit-entry-date').value;
+                const transportType = document.getElementById('edit-transport-type').value;
+                const distance = parseFloat(document.getElementById('edit-distance').value) || 0;
+                const energy = parseFloat(document.getElementById('edit-energy').value) || 0;
+                const diet = document.getElementById('edit-diet').value;
+                const waste = parseFloat(document.getElementById('edit-waste').value) || 0;
+                
+                // Calculate emissions
+                const transportEmission = CARBON_EMISSIONS.transport[transportType] * distance;
+                const energyEmission = CARBON_EMISSIONS.energy * energy;
+                const dietEmission = CARBON_EMISSIONS.diet[diet];
+                const wasteEmission = CARBON_EMISSIONS.waste * waste;
+                
+                const totalFootprint = transportEmission + energyEmission + dietEmission + wasteEmission;
+                
+                const updatedEntry = {
+                    date,
+                    transport: parseFloat(transportEmission.toFixed(2)),
+                    energy: parseFloat(energyEmission.toFixed(2)),
+                    diet: parseFloat(dietEmission.toFixed(2)),
+                    waste: parseFloat(wasteEmission.toFixed(2)),
+                    total: parseFloat(totalFootprint.toFixed(2)),
+                    transportType,
+                    distance
+                };
+                
+                // Update the entry
+                const existingIndex = carbonHistory.findIndex(entry => entry.date === date);
+                if (existingIndex > -1) {
+                    carbonHistory[existingIndex] = updatedEntry;
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('carbonHistory', JSON.stringify(carbonHistory));
+                
+                // Update UI
+                updateDashboard();
+                renderCalculatorTable();
+                
+                // Close modal and show toast
+                editEntryModal.classList.remove('show');
+                showToast('এন্ট্রি আপডেট করা হয়েছে!');
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === profileModal) {
+                    profileModal.classList.remove('show');
+                }
+                if (e.target === editEntryModal) {
+                    editEntryModal.classList.remove('show');
+                }
+            });
+        }
+        
+        function openEditModal(date) {
+            const entry = carbonHistory.find(e => e.date === date);
+            if (!entry) return;
+            
+            // Pre-fill form with entry data
+            document.getElementById('edit-entry-date').value = entry.date;
+            document.getElementById('edit-transport-type').value = entry.transportType;
+            document.getElementById('edit-distance').value = entry.distance;
+            document.getElementById('edit-energy').value = entry.energy;
+            document.getElementById('edit-diet').value = Object.keys(CARBON_EMISSIONS.diet).find(
+                key => CARBON_EMISSIONS.diet[key] === entry.diet
+            );
+            document.getElementById('edit-waste').value = entry.waste;
+            
+            // Show modal
+            editEntryModal.classList.add('show');
+        }
+        
+        function deleteEntry(date) {
+            if (confirm(`আপনি কি নিশ্চিত যে আপনি ${date}-এর এন্ট্রি টি মুছতে চান?`)) {
+                carbonHistory = carbonHistory.filter(entry => entry.date !== date);
+                localStorage.setItem('carbonHistory', JSON.stringify(carbonHistory));
+                
+                // Update UI
+                updateDashboard();
+                renderCalculatorTable();
+                renderHistoryChartAndTable();
+                
+                showToast('এন্ট্রি মুছে ফেলা হয়েছে!');
+            }
+        }
+        
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function getLastNDays(n) {
+            const dates = [];
+            for (let i = n - 1; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(date.toISOString().slice(0, 10));
+            }
+            return dates;
+        }
+        
+        function formatDateForDisplay(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('bn-BD', {
+                day: 'numeric',
+                month: 'short'
+            });
+        }
+    </script>
+</body>
+</html>
